@@ -287,6 +287,18 @@ test.describe('Count & Bubble', () => {
     expect(await weak()).toEqual([]);
   });
 
+  test('Pause > Main menu closes the pause dialog and leaves the title usable', async ({ page }) => {
+    await startCount(page);
+    await page.click('.pause-btn');
+    await expect(page.locator('.dialog')).toBeVisible();
+    await page.click('[data-action=menu]');
+    await expect(page.locator('[data-screen="title"]')).toBeVisible();
+    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await expect(page.locator('.dialog')).toHaveCount(0);
+    await page.click('[data-action=count]'); // not blocked by a leftover backdrop
+    await expect(page.locator('[data-choice=count-play]')).toBeVisible();
+  });
+
   test('leaving mid-resolution cancels the animation cleanly and a new round starts fresh', async ({ page }) => {
     await startCount(page);
     await typeAnswer(page, 6);

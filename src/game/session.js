@@ -338,7 +338,7 @@ export class GameSession {
       onClose: () => this.resume(),
       actions: [
         { id: 'resume', label: t('pause.resume'), primary: true },
-        { id: 'menu', label: t('pause.menu'), onClick: () => { this.pauseModal = null; this.app.exit('menu'); return false; } },
+        { id: 'menu', label: t('pause.menu'), onClick: () => { this.app.exit('menu'); return false; } }, // destroy() closes the dialog; keep the handle until then
       ],
     });
   }
