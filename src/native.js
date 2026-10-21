@@ -5,7 +5,10 @@ export const isNative = () => Capacitor.isNativePlatform();
 
 /**
  * Android wiring: the system Back button and leaving the app. Loaded only inside the Capacitor shell, so the web build never
- * pulls in the app plugin. The page already pauses a round when it is hidden (visibilitychange), so backgrounding needs no code here.
+ * pulls in the app plugin.
+ *
+ * Backgrounding: the round is paused (the page also pauses on visibilitychange, which a WebView does not always fire) and the audio
+ * clock is frozen; coming back resumes the audio context. A paused round stays paused until the child resumes it.
  *
  * Back, in order: close an open dialog (a pause dialog resumes), pause a running round, go back one menu screen,
  * and only on the title screen leave the app.
@@ -13,6 +16,9 @@ export const isNative = () => Capacitor.isNativePlatform();
 export async function setupNative(app) {
   if (!isNative()) return;
   const { App } = await import('@capacitor/app');
+  App.addListener('appStateChange', ({ isActive }) => {
+    if (!isActive) { app.session?.pause(true); app.audio.suspend(); } else app.audio.unlock();
+  });
   App.addListener('backButton', () => {
     const dialog = document.querySelector('#dialogs .backdrop');
     if (dialog) {

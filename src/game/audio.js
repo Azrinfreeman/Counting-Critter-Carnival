@@ -42,6 +42,11 @@ export class AudioEngine {
     } catch { /* audio unavailable: play silently */ }
   }
 
+  /** The app went to the background: freeze the audio clock so nothing scheduled is heard late. unlock() resumes it. */
+  suspend() {
+    if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+  }
+
   get ready() { return !!this.ctx && this.ctx.state === 'running'; }
 
   applySettings() {
