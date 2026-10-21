@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated carnival palette. -->
+<resources>
+  <color name="colorPrimary">#FFF8E7</color>
+  <color name="colorPrimaryDark">#FFF8E7</color>
+  <color name="colorAccent">#23354A</color>
+  <color name="splash_background">#FFF8E7</color>
+  <color name="splash_sky">#DDF4FF</color>
+  <color name="splash_ink">#23354A</color>
+</resources>

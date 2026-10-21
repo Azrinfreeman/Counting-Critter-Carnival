@@ -83,6 +83,9 @@ properties file are never committed. Keep a backup of the keystore: an app signe
 Raise `versionCode` and `versionName` in `android/app/build.gradle` for each build you hand out. CI does not build the APK, and nothing is
 uploaded to any store.
 
+Launcher layers, themed icons, legacy PNGs and splash artwork are regenerated with `npm run assets` using the existing Playwright browser.
+See [Android artwork and landscape review](docs/design/android-art.md) for source files, safe-zone measurements and screenshots.
+
 ## Hosting
 
 `npm run build` writes a static site to `dist/` (relative base, so it works from any path). Any static host works, with these requirements:

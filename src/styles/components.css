@@ -13,29 +13,29 @@
 
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip {
-  min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 999px; border: 3px solid #9BAE9D;
+  min-height: 48px; padding: 0.4rem 1rem; border-radius: 999px; border: 3px solid #9BAE9D;
   background: var(--card-2); font-weight: 700; cursor: pointer; touch-action: manipulation;
 }
 .chip.selected { border-color: var(--accent); background: #E5DDF5; }
 .chip.selected::before { content: "\2713  "; }
 
-.check { display: flex; gap: 12px; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.check { display: flex; gap: 12px; align-items: center; min-height: 48px; cursor: pointer; }
 .check.inline { display: inline-flex; }
 .check input { width: 1.5rem; height: 1.5rem; accent-color: var(--accent); flex: none; }
 .check small { color: var(--muted); }
 .slider { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; gap: 12px; }
-.slider input { width: 100%; accent-color: var(--accent); height: 2rem; }
+.slider input { width: 100%; accent-color: var(--accent); height: 48px; }
 .field { display: grid; gap: 4px; }
 .field select, .gate-input {
-  min-height: 2.75rem; border-radius: 12px; border: 3px solid #9BAE9D; background: #FFFCF4; padding: 0 12px; color: var(--fg);
+  min-height: 48px; border-radius: 12px; border: 3px solid #9BAE9D; background: #FFFCF4; padding: 0 12px; color: var(--fg);
 }
 .gate-input { width: 100%; font-size: 1.6rem; text-align: center; margin-top: 8px; }
 .gate-msg { color: var(--warn); min-height: 1.4em; font-weight: 700; }
 .sessions { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
 
 /* ---------- dialogs ---------- */
-.backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #23354A70; padding: 16px; }
-.dialog { width: min(92vw, 520px); background: var(--card); border: 3px solid #9BAE9D; border-radius: 24px; padding: 22px; display: grid; gap: 14px; box-shadow: 0 20px 60px #000a; }
+.backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #23354A70; padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }
+.dialog { width: min(100%, 520px); background: var(--card); border: 3px solid #9BAE9D; border-radius: 24px; padding: 22px; display: grid; gap: 14px; box-shadow: 0 20px 60px #000a; }
 .dialog h2 { font-size: 1.6rem; }
 .dialog-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 
@@ -93,7 +93,7 @@
 .key {
   border-radius: 16px; border: 0; font-weight: 900; font-size: clamp(1.3rem, 4vh, 2.4rem);
   background: #FFFCF4; color: var(--ink); box-shadow: 0 5px 0 #B4C3AA;
-  touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; min-width: 0; min-height: 0;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; min-width: 48px; min-height: 48px;
 }
 .key.alt { background: #F7E7BC; box-shadow: 0 5px 0 #CEB981; }
 .key.fire { width: 100%; background: var(--primary); color: #fff; box-shadow: 0 5px 0 #124B45; letter-spacing: 0.01em; }
@@ -182,7 +182,7 @@
 .field select { width:100%; }
 .sessions { max-height:240px; overflow:auto; background:#EEF2E6; border-radius:16px; padding:16px 16px 16px 36px; }
 .sessions li { padding:6px 0; line-height:1.5; }
-.dialog { max-height:calc(100dvh - 32px); overflow:auto; border:2px solid #AFBEA4; box-shadow:0 14px 50px #23354A30; }
+.dialog { max-height:100%; min-height:0; overflow:auto; border:2px solid #AFBEA4; box-shadow:0 14px 50px #23354A30; }
 .dialog-body { line-height:1.55; }
 .hud { gap:6px; }
 .hud > * { border:1px solid #9FBAA8; padding:4px 9px; }
@@ -217,16 +217,16 @@
 
 .panel-actions { display:flex; gap:8px; min-height:0; }
 .panel-actions .fire { flex:1; min-width:0; }
-.hint-btn { display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 10px; min-height:44px; border-color:var(--primary); font-size:.85rem; }
+.hint-btn { display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 10px; min-height:48px; border-color:var(--primary); font-size:.85rem; }
 .hint-btn img { width:40px; height:40px; object-fit:contain; }
-.shell[data-kind="count"] .panel { grid-template-rows:auto minmax(0,2fr) minmax(44px,1fr); }
+.shell[data-kind="count"] .panel { grid-template-rows:auto minmax(104px,2fr) minmax(48px,1fr); }
 .shell[data-players="4"] .panel-actions { min-height:0; }
 /* The four-player board has a quiet header above its fitted arena. */
 .shell[data-players="4"] .hud { font-size:clamp(11px,.55rem,16px); gap:3px; }
 .shell[data-players="4"] .player-bird { width:20px; height:20px; }
 .shell[data-players="4"] .hud > * { padding:3px 4px; }
 @media(min-width:1280px) and (max-aspect-ratio:2/1) {
- .shell[data-players="4"] .pause-btn { top:8px; width:44px; height:44px; }
+ .shell[data-players="4"] .pause-btn { top:8px; width:48px; height:48px; }
 }
 /* Explicit rows keep controls stable before the first equation is shown. */
 .panel > .closest-equation { grid-row:1; }
@@ -236,7 +236,17 @@
 .shell[data-kind="count"] .panel > .entry-row,.shell[data-players="4"] .panel > .entry-row { grid-row:1; }
 .shell[data-kind="count"] .panel > .keys,.shell[data-players="4"] .panel > .keys { grid-row:2; }
 .shell[data-kind="count"] .panel > .panel-actions,.shell[data-players="4"] .panel > .panel-actions { grid-row:3; }
-@media(max-height:520px) { .shell[data-players="2"] .panel { grid-template-rows:auto auto minmax(96px,2fr) minmax(44px,1fr); } }
+@media(max-height:520px) { .shell[data-players="2"] .panel { grid-template-rows:auto auto minmax(104px,2fr) minmax(48px,1fr); } }
+
+/* Four players need three keypad rows to retain 48px targets within each board quarter. */
+.shell[data-players="4"] .panel .keys { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(48px,1fr)); }
+.shell[data-players="4"] .keys :is([data-key="1"],[data-key="4"],[data-key="7"]) { grid-column:1; }
+.shell[data-players="4"] .keys :is([data-key="2"],[data-key="5"],[data-key="8"]) { grid-column:2; }
+.shell[data-players="4"] .keys :is([data-key="3"],[data-key="6"],[data-key="9"]) { grid-column:3; }
+.shell[data-players="4"] .keys :is([data-key="back"],[data-key="neg"],[data-key="0"]) { grid-column:4; }
+.shell[data-players="4"] .keys :is([data-key="1"],[data-key="2"],[data-key="3"],[data-key="back"]) { grid-row:1; }
+.shell[data-players="4"] .keys :is([data-key="4"],[data-key="5"],[data-key="6"],[data-key="neg"]) { grid-row:2; }
+.shell[data-players="4"] .keys :is([data-key="7"],[data-key="8"],[data-key="9"],[data-key="0"]) { grid-row:3; }
 
 .arena-wrap:has(.results-host[data-on="1"]) .tutorial-coach { visibility:hidden; }
 

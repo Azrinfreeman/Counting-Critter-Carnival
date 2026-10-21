@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ZOMBIE_VARIANTS, BOSS_VARIANT, zombieFile, PROPS } from '../src/game/assets.js';
+import { generateAndroidArt } from './generate-android-art.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'public/assets');
 const C = { ink:'#23354A', cream:'#FFF8E7', sky:'#DDF4FF', mint:'#BCEBD5', teal:'#176B60', lilac:'#D9C7F3', coral:'#F29C88', gold:'#F6CF72' };
@@ -79,3 +80,4 @@ write('items/bubble.svg',bubble);write('garden/panorama.svg',panorama());write('
 for(const p of PROPS.filter(p=>p.file.startsWith('props/'))){const name=p.file.slice(6,-4);write(p.file,art[name]??sign);}
 writeFileSync(resolve(ROOT,'public/icon.svg'),svg(192,192,rect(0,0,192,192,44,C.mint)+group(pip(),'translate(-6 -8) scale(.86)')));
 console.log('Generated original carnival guides, props, garden, bubbles, and app icon.');
+await generateAndroidArt(ROOT, { svg, pip, group, rect, C });

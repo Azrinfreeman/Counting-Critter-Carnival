@@ -1,8 +1,8 @@
 /* Garden paper menus; the game shell below keeps independent player geometry. */
 #screens { position:absolute; inset:0; }
-.screen { position:absolute; inset:0; display:grid; place-items:center; overflow:auto; padding:max(20px,var(--safe-t)) max(20px,var(--safe-r)) max(20px,var(--safe-b)) max(20px,var(--safe-l)); background:radial-gradient(ellipse at 0 100%,#BCEBD570,transparent 55%),var(--bg); }
-.card { width:min(94vw,900px); max-height:100%; overflow:auto; background:var(--card); border:2px solid #C8CCB5; border-radius:28px; padding:clamp(16px,3vh,32px); display:grid; gap:clamp(12px,2.4vh,24px); box-shadow:0 10px 0 #23354A08,0 20px 50px #23354A12; }
-.card.wide { width:min(96vw,1100px); }
+.screen { position:absolute; inset:0; display:grid; place-items:center; overflow:auto; padding:calc(20px + var(--safe-t)) calc(20px + var(--safe-r)) calc(20px + var(--safe-b)) calc(20px + var(--safe-l)); background:radial-gradient(ellipse at 0 100%,#BCEBD570,transparent 55%),var(--bg); }
+.card { width:min(100%,900px); min-height:0; max-height:100%; overflow:auto; background:var(--card); border:2px solid #C8CCB5; border-radius:28px; padding:clamp(16px,3vh,32px); display:grid; gap:clamp(12px,2.4vh,24px); box-shadow:0 10px 0 #23354A08,0 20px 50px #23354A12; }
+.card.wide { width:min(100%,1100px); }
 .card-head { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid #D8DECB; }
 .card-title { font-size:clamp(1.4rem,4vh,2.1rem); text-align:center; letter-spacing:-.025em; outline:none; }
 .stack { display:grid; gap:clamp(10px,2vh,18px); }
@@ -39,7 +39,7 @@
 .mode-arrow { font-size:1.4rem; }
 .welcome-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-top:1px solid #D5DDC5; padding-top:12px; }
 .welcome-links { display:flex; flex-wrap:wrap; gap:4px; }
-.welcome-links .btn { min-height:44px; font-size:.8rem; padding:.35rem .7rem; border-color:transparent; background:transparent; }
+.welcome-links .btn { min-height:48px; font-size:.8rem; padding:.35rem .7rem; border-color:transparent; background:transparent; }
 .welcome-footer .status { font-size:.72rem; }
 .guide-strip { display:flex; align-items:center; gap:18px; border-radius:18px; padding:8px 18px; background:#E9F3E6; }
 .guide-strip img { width:90px; height:98px; flex:none; object-fit:contain; }
@@ -53,7 +53,7 @@
 .tutorial-steps li { display:grid; grid-template-columns:44px 1fr; align-items:center; gap:12px; padding:12px; background:#EDF2E6; border-radius:16px; text-align:left; }
 .tutorial-steps b { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--mint); color:var(--ink); font-size:1.2rem; }
 @media(max-width:700px) { .welcome-main { grid-template-columns:1fr; } .title-hero { min-height:250px; grid-row:1; } .welcome-note { display:none; } .welcome-copy { gap:14px; } .logo span,.logo small { font-size:2.7rem; } .choices.three,.choices.topics { grid-template-columns:repeat(2,minmax(0,1fr)); } .settings-grid { grid-template-columns:1fr; } .count-instructions { grid-template-columns:1fr; } .title-card { padding-block:6px; } }
-@media(max-height:520px) and (min-width:701px) { .screen { padding:12px 20px; } .title-card { gap:8px; } .welcome-top { display:none; } .welcome-main { gap:24px; } .welcome-copy { gap:10px; } .logo span,.logo small { font-size:2rem; } .title-hero { min-height:270px; } .welcome-footer { padding-top:6px; } .tagline { font-size:.85rem; } .mode-btn { padding:8px 12px; min-height:56px; } .mode-btn strong { font-size:1rem; } .mode-btn small { font-size:.7rem; } .mode-btn img { width:36px; height:36px; } .hero-caption { font-size:.7rem; } .guide-strip img { width:60px; height:65px; } }
+@media(max-height:520px) and (min-width:701px) { .screen { padding:calc(12px + var(--safe-t)) calc(20px + var(--safe-r)) calc(12px + var(--safe-b)) calc(20px + var(--safe-l)); } .title-card { gap:8px; } .welcome-top { display:none; } .welcome-main { gap:24px; } .welcome-copy { gap:10px; } .logo span,.logo small { font-size:2rem; } .title-hero { min-height:270px; } .welcome-footer { padding-top:6px; } .tagline { font-size:.85rem; } .mode-btn { padding:8px 12px; min-height:56px; } .mode-btn strong { font-size:1rem; } .mode-btn small { font-size:.7rem; } .mode-btn img { width:36px; height:36px; } .hero-caption { font-size:.7rem; } .guide-strip img { width:60px; height:65px; } }
 
 /* ---------- gameplay shell ---------- */
 #shell-host { position: absolute; inset: 0; }
@@ -63,7 +63,7 @@
   inset: 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  padding: var(--safe-t) var(--safe-r) 0 var(--safe-l);
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -79,7 +79,7 @@
   display: grid;
   grid-template-columns: repeat(var(--players, 1), minmax(0, 1fr));
   gap: 14px;
-  padding: 8px max(12px, var(--safe-r)) calc(8px + var(--safe-b)) max(12px, var(--safe-l));
+  padding: 8px 12px;
   height: clamp(232px, 36vh, 400px);
   background: #FFF8E7;
   border-top: 2px solid #9FBAA8;
@@ -124,10 +124,10 @@
 .shell[data-players="4"] .panel {
   align-self: end;
   position: relative;
-  height: 34%;
+  height: max(46%, 254px);
   max-width: none;
   padding: 3px 4px 5px;
-  grid-template-rows: minmax(36px, 0.8fr) minmax(0, 2fr) minmax(38px, 1fr);
+  grid-template-rows: minmax(36px, 0.8fr) minmax(152px, 2fr) minmax(48px, 1fr);
   gap: 3px;
   background: #FFF8E7F5;
   border-top: 3px solid var(--player-color, var(--accent));
@@ -186,8 +186,8 @@
 
 @media (max-height: 520px) and (min-aspect-ratio: 2/1) {
   /* Short, wide phones (solo): keypad beside the arena so equations stay readable. */
-  .shell[data-players="1"] { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); }
-  .shell[data-players="1"] .panels { height: auto; border-top: 0; border-left: 2px solid #9FBAA8; padding-bottom: calc(8px + var(--safe-b)); }
+  .shell[data-players="1"] { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(368px, 40%); }
+  .shell[data-players="1"] .panels { height: auto; border-top: 0; border-left: 2px solid #9FBAA8; }
 }
 /* Keep enlarged text inside short-screen multiplayer controls. */
 .panel { grid-template-rows:auto auto minmax(0,2fr) minmax(44px,1fr); }
