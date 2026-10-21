@@ -17,5 +17,5 @@ Do not edit the other owner's files; request changes in `docs/counting-core-cont
 - Never commit straight to `main`. Work on a feature branch in a sibling worktree
   (`../CountingCritterCarnival-claude`, `../CountingCritterCarnival-codex`); run `npm ci` in a new worktree. No push, PR or deploy without the owner's approval.
 - Checks: `npm test` (pure rules), `npx playwright test -g "<name>"` (targeted), then full `npm run test:e2e` and `npm run build` once at the end.
-  CI (`.github/workflows/ci.yml`) runs the same three on every pull request.
+  CI (`.github/workflows/ci.yml`) runs the same three on every pull request, on Chromium with the canvas renderer (no GPU on the runner).
 - Host the built app on its own origin (see README "Hosting"): the service worker deletes every cache starting with `ccc-` other than its own.

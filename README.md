@@ -58,6 +58,10 @@ wiring, tests and build/deploy config. Cross-role requests go in `docs/counting-
 and serves a production bundle itself) and `npm run build`. Failure traces are kept as an artifact. The workflow only verifies; it never
 deploys or publishes.
 
+The runner has no GPU, and software WebGL there runs the game at about 10 fps, which makes the suite time out. CI therefore uses Playwright's
+Chromium (`PW_CHANNEL=`) and Phaser's 2D canvas renderer (`CCC_RENDERER=canvas`, which makes the test fixture set `window.__CCC_RENDERER`).
+Local runs keep Google Chrome and WebGL, so WebGL-only rendering problems show up locally, not in CI.
+
 ## Hosting
 
 `npm run build` writes a static site to `dist/` (relative base, so it works from any path). Any static host works, with these requirements:
