@@ -36,8 +36,9 @@ jobs:
       # Builds a fresh production bundle, serves it with `vite preview` on port 4174 and runs every spec.
       - name: End-to-end tests
         env:
-          PW_CHANNEL: ''
-        run: npx playwright test zz-diag --reporter=list
+          PW_CHANNEL: '' # Playwright's Chromium, not Google Chrome
+          CCC_RENDERER: canvas # the runner has no GPU; software WebGL runs the game at about 10 fps
+        run: npm run test:e2e
 
       - name: Production build
         run: npm run build

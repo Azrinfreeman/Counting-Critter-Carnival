@@ -4,6 +4,8 @@ import { test as base, expect } from '@playwright/test';
 export const test = base.extend({
   problems: [async ({ page }, use) => {
     const problems = [];
+    // CCC_RENDERER=canvas (set by CI, which has no GPU) runs Phaser on the 2D canvas renderer instead of WebGL.
+    if (process.env.CCC_RENDERER === 'canvas') await page.addInitScript(() => { window.__CCC_RENDERER = 'canvas'; });
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`[${m.type()}] ${m.text()}`); });
     page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
     page.on('requestfailed', (r) => problems.push(`[requestfailed] ${r.url()}`));
