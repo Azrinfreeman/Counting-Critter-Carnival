@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 
 test('diag: frame rate and renderer on this machine', async ({ page }) => {
   page.on('console', (m) => console.log('[console]', m.type(), m.text().slice(0, 200)));
-  await page.goto('/?test=1&seed=1&splash=skip');
+  await page.goto('/?test=1&seed=1&renderer=canvas');
   await page.waitForFunction(() => !!window.__mg?.app, null, { timeout: 30000 });
   const info = await page.evaluate(() => {
     const c = document.createElement('canvas');
