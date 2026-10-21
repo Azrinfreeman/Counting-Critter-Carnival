@@ -219,6 +219,8 @@ export const LOCALES = {
     'count.playHint': 'Count groups and send bubbles',
     'count.practice': 'Calm practice',
     'count.practiceHint': 'Calm counting with gentle hints',
+    'count.practiceMode.label': 'Calm practice',
+    'count.practiceMode.note': 'Take your time.',
     'count.fire': 'Send bubbles',
     'count.correct': 'You counted it!',
     'count.wrong': "Let's count together",

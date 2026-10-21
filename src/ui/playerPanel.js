@@ -32,7 +32,13 @@ export function createPlayerPanel({
       if (e) speak(equationToSpeech(e.question.displayText));
     },
   }, '🔊');
-  const entryRow = h('div', { class: 'entry-row' }, entry, feedback, readBtn);
+  // Presentation hook only: the session owner decides when focused counting practice is active.
+  const practiceModeEl = h('p', {
+    class: 'practice-mode', dataset: { countPracticeMode: '' }, hidden: true,
+    role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
+  }, h('strong', {}, t('count.practiceMode.label')), ' ',
+  h('span', { dataset: { practiceNote: '' } }, t('count.practiceMode.note')));
+  const entryRow = h('div', { class: 'entry-row' }, practiceModeEl, entry, feedback, readBtn);
   const closestEl = h('div', { class: 'closest-equation', 'aria-hidden': 'true', hidden: true });
   const questionStatus = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const activeList = h('ul', { class: 'sr-only', 'aria-label': t('hud.activeEquations') });
@@ -185,7 +191,7 @@ export function createPlayerPanel({
   function setHint(node) { hintHost.replaceChildren(...(node ? [node] : [])); }
 
   return {
-    el, hud, bannerEl, hintHost, model, renderEntry, renderHud, renderQuestions, banner, showFeedback, setEnabled, setEliminated, setHint,
+    el, hud, bannerEl, hintHost, practiceModeEl, model, renderEntry, renderHud, renderQuestions, banner, showFeedback, setEnabled, setEliminated, setHint,
     setReadAloud(on) { readBtn.hidden = !on; },
     destroy() { clearTimeout(bannerTimer); clearTimeout(fbTimer); },
   };

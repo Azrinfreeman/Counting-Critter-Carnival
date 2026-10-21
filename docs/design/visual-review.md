@@ -1,5 +1,63 @@
 # Design verification and integration handoff
 
+## Standalone practice-indicator preparation — 2026-10-21
+
+Worktree: `D:/UProject/ProjectAIVibeCode/CountingCritterCarnival-codex`, branch
+`feat/design-polish`, based on standalone `main` at `7e8ce68`. The standalone main
+worktree remains clean. No files in the original game were accessed or edited.
+The older integration record below is historical.
+
+The play-test fix list has not arrived. This preparation adds only a hidden
+localized practice status and its presentation contract. Claude must enable it
+for the forthcoming weak-quantity practice; no rule, session, storage, audio or
+test source was changed. CountingLayer and all preserved selectors remain intact.
+
+Changed files: `src/ui/playerPanel.js`, `src/data/localization.js`,
+`src/styles/components.css`, `src/styles/accessibility.css`,
+`docs/design/ui-contract.md`, and this review.
+
+Chrome visual checks used the real ten-object practice tray with the indicator
+explicitly enabled for review. All six cases passed: 915×412, 1280×720 and
+1920×1080, each at normal settings and at 150% text + high contrast + OS reduced
+motion. The hook was hidden by default in every case. There was no document
+scroll, clipped indicator or offscreen control. Minimum button dimensions were
+50 / 50 px at 915×412, 52.92 / 50.69 px at 1280×720, and 91.59 / 87.73 px at
+1920×1080 (normal / accessibility settings). Text scaling was never bypassed.
+The status has no animation. Its normal label/body contrast is 6.19:1 / 12.19:1
+against the paper surface; high contrast uses yellow/white on black.
+
+The initial full-row status squeezed the 1280×720 keys; the final composition
+places it beside the entry on desktop and above it on the short phone layout.
+An intermediate visual script timed out awaiting final results while source was
+still changing. The unchanged final rerun passed all six cases, including real
+keypad submission, pause/resume and counting results, with no console warnings
+or page errors. Temporary QA scripts, JSON measurements and screenshots are in
+the ignored `tmp/design-qa*` paths; existing test files were not edited.
+
+Copy audit: all 233 English localized values, menu/setup/tutorial/settings/about/
+teacher screens, counting, pause dialogs, counting results, metadata and manifest
+contain no zombie, Halloween, weapon or old-project-name copy. Results and dialog
+source also consume the audited dictionary. The icon, three guides, panorama,
+four counting props, bubble stations and arithmetic float variants were visually
+inspected: rabbit/garden hosts, nonliving craft props and round bubble bowls.
+Internal filenames/scene names retained for compatibility are not visible copy.
+No artwork changes or asset regeneration were needed.
+
+Verification:
+
+- `npm test`: 100 passed, 5 files (final rerun 923 ms).
+- `npx playwright test -g "Count & Bubble"`: 14 passed (1.7 min).
+- `npm run test:e2e`: final source rerun, 58 passed, 0 failed (4.4 min).
+- `npm run build`: passed, 50 modules (1.42 s).
+- `git diff --check`: passed.
+
+The collaborative preview twice returned “Preview automation snapshot timed out
+after 15000ms.” Visual inspection therefore used the repository's local
+Playwright/Chrome workflow. Physical touch devices, screen-reader speech and
+Safari/Firefox remain unverified. No push, PR or deployment was performed.
+
+## Historical integrated design record
+
 2026-10-21. Design branch: `feat/critter-design`, sibling worktree `MathZombieHanana-critter-codex`. All design changes are inside `counting-critter-carnival/`. The original worktree has not been edited. No PR, publishing or deployment.
 
 Scaffold: `fe3e816209cab68b25160cfffbc5c5e270834258`.

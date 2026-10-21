@@ -239,3 +239,16 @@
 @media(max-height:520px) { .shell[data-players="2"] .panel { grid-template-rows:auto auto minmax(96px,2fr) minmax(44px,1fr); } }
 
 .arena-wrap:has(.results-host[data-on="1"]) .tutorial-coach { visibility:hidden; }
+
+/* Optional focused-counting status stays with the answer, outside the counting tray. */
+.practice-mode {
+  flex:0 1 auto; max-width:55%; min-width:0; display:flex; flex-wrap:wrap; align-content:center; align-items:baseline; gap:0 8px;
+  padding:4px 10px; border:1px solid var(--primary); border-radius:12px;
+  background:var(--card); color:var(--fg); font-size:.85rem; line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.practice-mode strong { color:var(--primary); }
+@media(max-height:520px) and (min-aspect-ratio:2/1) {
+  .entry-row:has(.practice-mode:not([hidden])) { flex-wrap:wrap; }
+  .practice-mode { flex-basis:100%; max-width:none; }
+}
