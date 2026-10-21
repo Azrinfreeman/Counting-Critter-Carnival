@@ -83,6 +83,18 @@ properties file are never committed. Keep a backup of the keystore: an app signe
 Raise `versionCode` and `versionName` in `android/app/build.gradle` for each build you hand out. CI does not build the APK, and nothing is
 uploaded to any store.
 
+When the app goes to the background the round is paused and the audio context is suspended; coming back resumes the audio and leaves the
+round paused until the child taps Resume.
+
+**On-device check.** With a running emulator or device and the debug APK installed:
+`ANDROID_SERIAL=<serial> node scripts/android-smoke.mjs` attaches Playwright to the app's WebView (debug builds only) and checks Back (pause,
+close dialog, go back, leave from the title), Pause > Main menu, Home and return, and the audio context. It is not part of CI. Use your own
+emulator (`avdmanager create avd ... -d pixel_tablet`; it boots in minutes under WHPX): a second emulator on the same AVD is refused.
+
+The manual workflow `.github/workflows/android-debug.yml` (Actions > Android debug APK > Run workflow) builds the debug APK and keeps it as an
+artifact for 7 days. It never signs with the release key and never publishes. GitHub lists a manual workflow only once the file is on the
+default branch.
+
 Launcher layers, themed icons, legacy PNGs and splash artwork are regenerated with `npm run assets` using the existing Playwright browser.
 See [Android artwork and landscape review](docs/design/android-art.md) for source files, safe-zone measurements and screenshots.
 
