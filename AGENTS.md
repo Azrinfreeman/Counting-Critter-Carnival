@@ -6,7 +6,7 @@ Own package, ports 5174 dev / 4174 preview+e2e, save key `ccc:save:v1`, cache pr
 Never import source or assets from MathZombieHanana. Vanilla JS + Phaser 4.2.1 + Vite.
 Plan: `docs/implementation-plan.md` (written before the split; its `counting-critter-carnival/` folder paths now mean the repo root).
 Functional interfaces for presentation: `docs/counting-core-contract.md`. Design: `docs/design/`.
-`docs/UI_HANDOFF.md` is inherited from the original zombie game and is stale; do not follow it.
+UI conventions and the selectors tests rely on: `docs/design/ui-contract.md`.
 Ownership: Codex = characters, art, UI/UX, styles, localized copy, generator artwork. Claude = rules, controllers, session, storage, audio, wiring, tests, build/deploy config.
 Do not edit the other owner's files; request changes in `docs/counting-core-contract.md`.
 

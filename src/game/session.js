@@ -329,7 +329,8 @@ export class GameSession {
     this.state.go('paused');
     this.scene?.pauseVisuals();
     this.app.audio.stopMusic();
-    this.app.audio.silenceSfx(); // scheduled bubble pops stop now and are not replayed on resume
+    this.app.audio.pauseSfx(); // pops stop now; the ones not yet heard wait for resume
+    this.flushWeakQuantities();
     this.pauseModal = openModal({
       title: t('pause.title'),
       body: auto ? h('p', {}, t('pause.auto')) : null,
@@ -347,6 +348,7 @@ export class GameSession {
     this.pauseModal = null;
     this.state.go(this.pausedFrom ?? 'playing');
     this.scene?.resumeVisuals();
+    this.app.audio.resumeSfx(); // the remaining pops follow the frozen bubbles
     if (this.state.is('playing') && this.app.storage.settings.musicOn) this.app.audio.startMusic();
   }
 
@@ -370,16 +372,32 @@ export class GameSession {
     this.roundSummaries = this.rounds.map(buildSummary);
     if (this.playerCount === 1 && !this.setup.tutorial) {
       this.saveSession(this.roundSummaries[0]);
-      if (this.kind === 'count') this.updateWeakQuantities(this.roundSummaries[0]);
+      if (this.kind === 'count') this.flushWeakQuantities();
       else this.updatePracticeQueue(this.roundSummaries[0]);
     }
     this.later(() => this.showResults(results), 850);
   }
 
-  /** Count & Bubble only: fold this round's missed/clean groups into the saved weak quantities. */
-  updateWeakQuantities(summary) {
+  /**
+   * Count & Bubble only: folds the groups resolved since the last flush into the saved weak quantities. Runs when the
+   * round ends, on pause (which also covers a hidden tab) and when the session is left, so a child who quits partway
+   * keeps what they showed. Each resolved group is counted once however often this runs; a group still being
+   * counted is not counted yet.
+   */
+  flushWeakQuantities() {
+    if (this.kind !== 'count' || this.playerCount !== 1 || this.setup.tutorial) return;
+    const now = this.rounds[0]?.stats?.quantityResults;
+    if (!now) return;
+    const flushed = (this.weakFlushed ??= {});
+    const delta = {};
+    for (const [q, r] of Object.entries(now)) {
+      const prev = flushed[q] ?? { missed: 0, clean: 0 };
+      if (r.missed > prev.missed || r.clean > prev.clean) delta[q] = { missed: r.missed - prev.missed, clean: r.clean - prev.clean };
+      flushed[q] = { missed: r.missed, clean: r.clean };
+    }
+    if (!Object.keys(delta).length) return;
     const { storage } = this.app;
-    storage.setWeakQuantities(recordCountResults(storage.progress.weakQuantities, summary.quantityResults));
+    storage.setWeakQuantities(recordCountResults(storage.progress.weakQuantities, delta));
   }
 
   updatePracticeQueue(summary) {
@@ -462,6 +480,7 @@ export class GameSession {
   destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.flushWeakQuantities();
     document.removeEventListener('keydown', this.onKeyDown);
     document.removeEventListener('visibilitychange', this.onHide);
     window.removeEventListener('pagehide', this.onBlur);

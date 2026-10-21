@@ -79,7 +79,7 @@ describe('pause silences scheduled sounds', () => {
     expect(played[0].stopAt).toBeLessThan(0.02 + 0.05);
   });
 
-  it('does not replay anything on resume: later sounds are only what is played afterwards', () => {
+  it('silenceSfx forgets what it cancelled: nothing comes back later', () => {
     const { engine, played } = fakeEngine();
     engine.playRepeated('pop', 4, 0.28, 0.26);
     engine.ctx.currentTime = 0.3;
@@ -92,6 +92,53 @@ describe('pause silences scheduled sounds', () => {
     engine.play('click'); // new sounds still work after a pause
     expect(played).toHaveLength(before + 1);
     expect(engine.voices.size).toBe(1);
+  });
+
+  it('pauseSfx carries the unheard pops over and resumeSfx restarts them with the time they still had to wait', () => {
+    const { engine, played } = fakeEngine();
+    engine.playRepeated('pop', 6, 0.28, 0.26); // pops at 0.26, 0.54, 0.82, 1.10, 1.38, 1.66
+    engine.ctx.currentTime = 0.6; // two have sounded
+    engine.pauseSfx();
+    expect(engine.voices.size).toBe(0);
+    expect(engine.held.map((h) => Number(h.remaining.toFixed(2)))).toEqual([0.22, 0.5, 0.78, 1.06]);
+    const before = played.length;
+    engine.ctx.currentTime = 30; // however long the pause lasted
+    engine.resumeSfx();
+    const restarted = played.slice(before);
+    expect(restarted.map((p) => Number((p.start - 30).toFixed(2)))).toEqual([0.22, 0.5, 0.78, 1.06]);
+    expect(engine.held).toHaveLength(0);
+    engine.resumeSfx(); // a second resume must not start them again
+    expect(played).toHaveLength(before + 4);
+  });
+
+  it('can be paused again after resuming, and pops that already sounded are never repeated', () => {
+    const { engine, played } = fakeEngine();
+    engine.playRepeated('pop', 4, 0.28, 0.26);
+    engine.ctx.currentTime = 0.3;
+    engine.pauseSfx();
+    engine.ctx.currentTime = 5;
+    engine.resumeSfx(); // 3 pops left, due at 5.24, 5.52 and 5.80
+    engine.ctx.currentTime = 5.6;
+    engine.pauseSfx(); // two of them have sounded
+    expect(engine.held).toHaveLength(1);
+    const before = played.length;
+    engine.resumeSfx();
+    expect(played).toHaveLength(before + 1);
+  });
+
+  it('silenceSfx while paused (leaving the round) drops the carried pops', () => {
+    const { engine, played } = fakeEngine();
+    engine.playRepeated('pop', 3, 0.28, 0.26);
+    engine.pauseSfx();
+    engine.silenceSfx({ pendingOnly: true });
+    const before = played.length;
+    engine.resumeSfx();
+    expect(played).toHaveLength(before);
+  });
+
+  it('pauseSfx is safe before the audio context exists', () => {
+    const engine = new AudioEngine(() => DEFAULT_SETTINGS);
+    expect(() => { engine.pauseSfx(); engine.resumeSfx(); }).not.toThrow();
   });
 
   it('pendingOnly cancels queued pops but lets a sounding tone finish (leaving the round)', () => {

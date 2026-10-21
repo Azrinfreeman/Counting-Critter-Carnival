@@ -155,7 +155,8 @@ test.describe('solo Classic', () => {
   test('zombies walk down top-down lanes at a consistent size', async ({ page }) => {
     await startSolo(page);
     const farId = await spawn(page, 8101, SPAWN_Y);
-    const nearId = await spawn(page, 8102, DEFENSE_Y - 2);
+    // 30 px (about a second of travel) above the line: any closer and the creature can cross it before we look.
+    const nearId = await spawn(page, 8102, DEFENSE_Y - 30);
     const poses = await page.evaluate((ids) => {
       const scene = window.__mg.app.session.scene;
       return ids.map((id) => {

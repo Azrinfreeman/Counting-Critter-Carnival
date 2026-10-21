@@ -1,6 +1,6 @@
 # Counting Critter Carnival — implementation plan
 
-Status: proposal only. No implementation, asset generation, project copying, or agent delegation has started.
+Status: historical. This was the plan written before the project was split out of MathZombieHanana; it has been carried out and the app now lives in its own repository (`Azrinfreeman/Counting-Critter-Carnival`). Read `counting-critter-carnival/` in the paths below as the repo root, and the "inside this repository" wording as the original parent repository. The sections on gameplay, ownership and acceptance still describe intent; the current state and conventions are in `AGENTS.md`, `README.md`, `docs/counting-core-contract.md` and `docs/design/`.
 
 ## 1. Outcome and proposed direction
 
@@ -194,4 +194,4 @@ Acceptance: the new folder runs and builds independently; counting works as spec
 
 - Working title, characters, palette, counting ranges, and the counted-bubble interpretation are proposed defaults for review.
 - Counting multiplayer, zero-count lessons, additional worlds, new learning topics, and Android packaging are follow-up work.
-- No implementation changes or delegation are authorized by this planning deliverable. Begin the phases above only after the user requests implementation.
+- This document is a record of the original plan. Open work is tracked in `docs/counting-core-contract.md` and the pull requests.

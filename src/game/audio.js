@@ -18,6 +18,8 @@ export class AudioEngine {
     this.musicStep = 0;
     this.wantMusic = false;
     this.voices = new Set(); // sound-effect tones that are scheduled or still sounding, so pause can silence them
+    this.queued = []; // delayed sounds { name, at } not yet due, so pause can carry them over
+    this.held = []; // sounds { name, remaining } carried across a pause, restarted by resumeSfx()
   }
 
   /** Call from any pointer/key handler. Safe to call repeatedly. */
@@ -74,10 +76,12 @@ export class AudioEngine {
 
   /**
    * Silences sound effects that are still sounding or scheduled for later (pop sounds are scheduled up to a few
-   * seconds ahead). Nothing is rescheduled afterwards, so a resume never replays them.
+   * seconds ahead) and forgets them. Nothing is rescheduled afterwards.
    * `pendingOnly` cancels only tones that have not started yet and leaves sounding ones to finish.
    */
   silenceSfx({ pendingOnly = false } = {}) {
+    this.queued = [];
+    this.held = [];
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     for (const v of [...this.voices]) {
@@ -94,6 +98,35 @@ export class AudioEngine {
         }
       } catch { /* already stopped */ }
     }
+  }
+
+  /**
+   * Pause: everything audible stops now, but pops that had not sounded yet are remembered with the time they still
+   * had to wait. The bubbles they belong to are frozen too, so resumeSfx() restarts them in step. Sounds that had
+   * already played are not repeated.
+   */
+  pauseSfx() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const carry = this.queued.filter((q) => q.at > now).map((q) => ({ name: q.name, remaining: q.at - now }));
+    this.silenceSfx();
+    this.held = carry;
+  }
+
+  resumeSfx() {
+    const carry = this.held;
+    this.held = [];
+    for (const c of carry) this.schedule(c.name, c.remaining);
+  }
+
+  /** Plays `name` after `delay` seconds and remembers it until it is due, so pauseSfx() can carry it over. */
+  schedule(name, delay) {
+    if (this.ready) {
+      const now = this.ctx.currentTime;
+      this.queued = this.queued.filter((q) => q.at > now);
+      if (delay > 0) this.queued.push({ name, at: now + delay });
+    }
+    this.play(name, { delay });
   }
 
   play(name, opts = {}) {
@@ -122,7 +155,7 @@ export class AudioEngine {
 
   /** `count` soft sounds, one per bubble: play(name) delayed by arrival + k * spacing seconds. */
   playRepeated(name, count, spacing, offset = 0) {
-    for (let k = 0; k < count; k++) this.play(name, { delay: offset + k * spacing });
+    for (let k = 0; k < count; k++) this.schedule(name, offset + k * spacing);
   }
 
   startMusic() {

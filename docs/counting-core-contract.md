@@ -71,12 +71,12 @@ Requirements for the presentation pass (Codex implements markup/copy; Claude's b
 
 **Weak quantities** (Count & Bubble only; separate from the arithmetic weak-fact queue, which counting never enters):
 
-- A group counts as *missed* if any wrong count was submitted for it (once, however many tries), *clean* if it was right first time with no hint, and neutral if a hint was shown. At the end of a saved (non-tutorial) round each missed group adds one strength to its quantity and each clean group removes one. Strength is 1..3 and a quantity leaves the list at 0.
+- A group counts as *missed* if any wrong count was submitted for it (once, however many tries), *clean* if it was right first time with no hint, and neutral if a hint was shown. Each missed group adds one strength to its quantity and each clean group removes one. Resolved groups are saved when the round ends, when it is paused (which includes a hidden tab or a blur) and when the child leaves to the menu, each group exactly once; a group still being counted is not saved. The tutorial and multiplayer never save. Strength is 1..3 and a quantity leaves the list at 0.
 - Saved as `storage.progress.weakQuantities`: `[{ quantity: 1..10, strength: 1..3 }]`, at most 6 entries (strongest, then smallest quantity), validated on load and on every write. Recorded in Play and Practice; it never affects `practiceQuestions`.
 - Practice (not Play, not the tutorial) favours the saved quantities that fit the chosen tier: weight is `1 + strength` against `1` for every other quantity, so practice stays mixed and the same quantity still never repeats back to back. Seeded rounds stay reproducible; with no weak entries the sequence is identical to before.
 - Hooks for presentation: `session.weakQuantities` (the entries in use this round, `[]` when none), shell attribute `data-weak-counts="<n>"`, `summary.quantityResults` (`{ [quantity]: { missed, clean } }` for this round), `storage.clearWeakQuantities()` (also cleared by the settings reset).
 
-**Pause and sound.** Pausing now silences bubble pops that were scheduled ahead (`audio.silenceSfx()`); they are not rescheduled on resume, so pops for bubbles still travelling when the child resumes stay silent. Bubble pops are played by the session, not by the layer; the layer should not play sounds itself.
+**Pause and sound.** Pausing silences bubble pops that were scheduled ahead (`audio.pauseSfx()`) and remembers the ones not yet heard with the time each still had to wait; `resume()` restarts them (`audio.resumeSfx()`) so they follow the bubbles, whose tweens are frozen while paused. Pops already heard are not repeated, and leaving the session drops anything carried over (`audio.silenceSfx()`). Bubble pops are played by the session, not by the layer; the layer should not play sounds itself.
 
 **Markup requests (Codex)**, none of them blocking the behavior above:
 
