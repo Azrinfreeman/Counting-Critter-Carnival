@@ -65,22 +65,32 @@ Review the entire localization file for zombie/Halloween/weapon/injury language,
 ### Focused counting practice indicator (standalone polish, 2026-10-21)
 
 `createPlayerPanel()` now returns `practiceModeEl`, also queryable as
-`[data-count-practice-mode]` inside the player's `.entry-row`. It starts hidden in
-every mode. Copy uses `count.practiceMode.label` ("Calm practice") and
+`[data-count-practice-mode]` inside the player's `.entry-row`. Copy uses
+`count.practiceMode.label` ("Calm practice") and
 `count.practiceMode.note` ("Take your time."). The static, wrapping status uses
 `role="status"`, polite announcements and `aria-atomic="true"`; it has no motion.
 
-Claude owns showing it for the upcoming weak-quantity practice. After confirming
-the counting session and the appropriate practice mode, set
-`panel.practiceModeEl.hidden = false`; hide it when that mode ends. The optional
+Merged main `d7d4661` (including Claude's `2d9c98b` and `752b57f`) supplies the
+shell attributes. CSS shows this status only for `data-kind="count"`,
+`data-mode="practice"` and a positive `data-weak-counts`. In all other modes its
+`display:none` removes it from both the layout and accessibility tree. No session
+code needs to toggle the element's `hidden` property. The optional
 `[data-practice-note]` span can receive a localized note through `textContent`.
 Keep the label; never put the current quantity, answer, weakness labels or a
 performance rating in this status. Update only when the mode/note changes, not on
 the frame tick. Existing practice progress remains in the HUD.
 
-No rules, queue selection, session flags, persistence, results calculations or
-automatic visibility are supplied by this presentation hook. Claude should add
-behavioral coverage alongside the eventual wiring. All existing panel selectors
-and CountingLayer methods/statistics are unchanged.
+Count setup uses Claude's `weakInRange()` to show a localized note below the
+Practice choice, sorted by quantity, and refreshes it when the tier changes.
+`[data-action="clear-weak-counts"]` calls the supplied
+`storage.clearWeakQuantities()` API, updates the note, and restores focus to the
+Practice choice. Its label and description explain that it resets counting
+practice for both ranges. The control is absent from the accessibility tree when
+there are no saved quantities for the selected range. Results/teacher additions
+in the functional contract were optional and are not part of this slice.
+
+No rules, queue selection, session flags, persistence implementation or results
+calculations were added by design. All existing panel selectors and CountingLayer
+methods/statistics are unchanged.
 
 Publish DESIGN_CONTRACT_COMMIT before implementation and DESIGN_READY_COMMIT after visual verification. List every shared file changed and remaining unimplemented interfaces. Claude integrates functional and presentation commits; Codex reviews the actual integrated playable counting, arithmetic/practice, 2P and 4P modes and sends focused visual corrections. Automated tests belong to Claude; Codex may run them, record exact results and report obsolete theme assertions without editing tests to conceal failures.

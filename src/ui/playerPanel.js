@@ -32,9 +32,9 @@ export function createPlayerPanel({
       if (e) speak(equationToSpeech(e.question.displayText));
     },
   }, '🔊');
-  // Presentation hook only: the session owner decides when focused counting practice is active.
+  // Visibility follows the session's count/practice/weakCounts shell attributes in CSS.
   const practiceModeEl = h('p', {
-    class: 'practice-mode', dataset: { countPracticeMode: '' }, hidden: true,
+    class: 'practice-mode', dataset: { countPracticeMode: '' },
     role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
   }, h('strong', {}, t('count.practiceMode.label')), ' ',
   h('span', { dataset: { practiceNote: '' } }, t('count.practiceMode.note')));
