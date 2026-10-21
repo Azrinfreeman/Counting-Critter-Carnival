@@ -10,6 +10,7 @@ import { MatchController } from './systems/matchController.js';
 import { buildSummary } from './systems/summary.js';
 import { createFocusedQuestionService, createPlayerServices, createQuestionService } from '../math/questionService.js';
 import { createCountingService } from '../math/countingService.js';
+import { recordCountResults, weakInRange } from '../math/weakQuantities.js';
 import { createCountingA11y } from '../ui/countingA11y.js';
 import { COUNTING } from '../data/counting.js';
 import { randomSeed } from '../math/seededRandom.js';
@@ -56,11 +57,13 @@ export class GameSession {
     const { setup, teacher, seed } = this;
     if (this.kind === 'count') {
       const tutorial = !!setup.tutorial; // guided first lesson: one fixed group, hints always on
+      // Practice favours quantities the child has miscounted (this tier only); Play and the tutorial stay unweighted.
+      this.weakQuantities = this.mode === 'practice' && !tutorial ? weakInRange(this.app.storage.progress.weakQuantities, setup.countMax) : [];
       this.practiceTotal = this.mode === 'practice' ? setup.practiceCount : 0;
       this.rounds = [new CountingRoundController({
         id: 0, mode: this.mode, groups: setup.practiceCount, hints: tutorial || teacher.hints,
         questionService: createCountingService({
-          seed, max: setup.countMax, sequence: tutorial ? COUNTING.tutorialQuantities : null,
+          seed, max: setup.countMax, sequence: tutorial ? COUNTING.tutorialQuantities : null, weak: this.weakQuantities,
         }),
       })];
       this.match = null;
@@ -130,7 +133,7 @@ export class GameSession {
     if (n === 4) arenaChildren.push(this.panelsEl);
     arenaChildren.push(this.resultsHost);
     this.arenaWrap = h('div', { class: 'arena-wrap' }, arenaChildren);
-    this.shell = h('div', { class: 'shell', dataset: { players: n, mode: this.mode, kind: this.kind } },
+    this.shell = h('div', { class: 'shell', dataset: { players: n, mode: this.mode, kind: this.kind, weakCounts: this.weakQuantities?.length ?? 0 } },
       this.arenaWrap, n === 4 ? null : this.panelsEl);
     this.shell.style.setProperty('--players', String(n));
     this.app.shellHost.replaceChildren(this.shell);
@@ -326,6 +329,7 @@ export class GameSession {
     this.state.go('paused');
     this.scene?.pauseVisuals();
     this.app.audio.stopMusic();
+    this.app.audio.silenceSfx(); // scheduled bubble pops stop now and are not replayed on resume
     this.pauseModal = openModal({
       title: t('pause.title'),
       body: auto ? h('p', {}, t('pause.auto')) : null,
@@ -366,9 +370,16 @@ export class GameSession {
     this.roundSummaries = this.rounds.map(buildSummary);
     if (this.playerCount === 1 && !this.setup.tutorial) {
       this.saveSession(this.roundSummaries[0]);
-      this.updatePracticeQueue(this.roundSummaries[0]);
+      if (this.kind === 'count') this.updateWeakQuantities(this.roundSummaries[0]);
+      else this.updatePracticeQueue(this.roundSummaries[0]);
     }
     this.later(() => this.showResults(results), 850);
+  }
+
+  /** Count & Bubble only: fold this round's missed/clean groups into the saved weak quantities. */
+  updateWeakQuantities(summary) {
+    const { storage } = this.app;
+    storage.setWeakQuantities(recordCountResults(storage.progress.weakQuantities, summary.quantityResults));
   }
 
   updatePracticeQueue(summary) {
@@ -392,7 +403,7 @@ export class GameSession {
       kind: this.kind, date: new Date().toISOString().slice(0, 10),
       mode: this.kind === 'count' ? `count-${this.mode}` : (this.setup.focusedPractice ? 'focused-practice' : this.mode),
       topic: this.kind === 'count' ? `counting-${this.setup.countMax}` : this.setup.topic, players: 1,
-      result: s.result ?? '', score: s.score, accuracy: s.accuracy, correct: s.correct, attempts: s.attempts,
+      result: s.result ?? '', score: s.score, accuracy: s.accuracy, correct: s.correct, attempts: s.attempts, hints: s.hints,
     });
   }
 
@@ -458,6 +469,7 @@ export class GameSession {
     this.unsubSettings?.();
     this.unsubMotion?.();
     this.timers.forEach((id) => clearTimeout(id));
+    this.app.audio.silenceSfx({ pendingOnly: true }); // a quit mid-resolve must not leave pops queued
     this.pauseModal?.close(true);
     this.panels.forEach((p) => p.destroy());
     this.app.audio.stopMusic();

@@ -5,6 +5,7 @@
 const NOTE = (n) => 440 * 2 ** ((n - 9) / 12); // n = semitones above C4
 // Major pentatonic: a bright, gentle garden-carnival loop.
 const PENTATONIC = [0, 2, 4, 7, 9, 12, 14];
+const SILENCE_FADE = 0.02; // seconds: sounding tones fade out instead of clicking off
 
 export class AudioEngine {
   constructor(getSettings) {
@@ -16,6 +17,7 @@ export class AudioEngine {
     this.musicTimer = null;
     this.musicStep = 0;
     this.wantMusic = false;
+    this.voices = new Set(); // sound-effect tones that are scheduled or still sounding, so pause can silence them
   }
 
   /** Call from any pointer/key handler. Safe to call repeatedly. */
@@ -64,6 +66,34 @@ export class AudioEngine {
     g.connect(bus === 'music' ? this.musicGain : this.sfxGain);
     osc.start(t0);
     osc.stop(t0 + dur + 0.05);
+    if (bus === 'sfx') {
+      for (const v of this.voices) if (v.end <= this.ctx.currentTime) this.voices.delete(v);
+      this.voices.add({ osc, gain: g, start: t0, end: t0 + dur + 0.05 });
+    }
+  }
+
+  /**
+   * Silences sound effects that are still sounding or scheduled for later (pop sounds are scheduled up to a few
+   * seconds ahead). Nothing is rescheduled afterwards, so a resume never replays them.
+   * `pendingOnly` cancels only tones that have not started yet and leaves sounding ones to finish.
+   */
+  silenceSfx({ pendingOnly = false } = {}) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    for (const v of [...this.voices]) {
+      const pending = v.start > now;
+      if (v.end <= now || (pendingOnly && !pending)) { if (v.end <= now) this.voices.delete(v); continue; }
+      this.voices.delete(v);
+      try {
+        if (pending) v.osc.stop(now);
+        else {
+          v.gain.gain.cancelScheduledValues(now);
+          v.gain.gain.setValueAtTime(v.gain.gain.value, now);
+          v.gain.gain.linearRampToValueAtTime(0, now + SILENCE_FADE);
+          v.osc.stop(now + SILENCE_FADE + 0.01);
+        }
+      } catch { /* already stopped */ }
+    }
   }
 
   play(name, opts = {}) {

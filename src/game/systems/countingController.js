@@ -57,10 +57,14 @@ export class CountingRoundController {
     this.pendingResult = null;
     this.result = null;
     this.wrongInRow = 0;
+    this.groupMissed = false; // any wrong count on the group on the tray
+    this.groupAssisted = false; // a hint was shown for the group on the tray
     this.hintUntil = 0;
     this.stats = {
       correct: 0, attempts: 0, missedEnemies: 0, bestStreak: 0, hintsUsed: 0,
       totalResponseTime: 0, responseSamples: 0, topicBreakdown: {}, weakFacts: {}, factResults: {},
+      // Per quantity, groups resolved: { missed: had a wrong count, clean: right first time, no hint }. Feeds weak-quantity practice.
+      quantityResults: {},
     };
   }
 
@@ -104,6 +108,8 @@ export class CountingRoundController {
     this.phase = 'counting';
     this.groupStart = this.time;
     this.wrongInRow = 0;
+    this.groupMissed = false;
+    this.groupAssisted = false;
     this.shownTotal += 1;
     this.topic().shown += 1;
     this.emit('groupShown', { group: this.snapshot(this.group) });
@@ -133,6 +139,7 @@ export class CountingRoundController {
     const q = this.group;
     this.streak = 0;
     this.wrongInRow += 1;
+    this.groupMissed = true;
     const result = (this.stats.factResults[q.factKey] ??= { correct: 0, wrong: 0 });
     result.wrong += 1;
     const hint = this.wrongInRow >= COUNTING.hintAfterWrong ? this.takeHint(q) : null;
@@ -147,6 +154,7 @@ export class CountingRoundController {
   takeHint(q) {
     if (!this.isPractice || !this.hintsEnabled || this.time < this.hintUntil) return null;
     this.hintUntil = this.time + hintSeconds(q.items.length);
+    this.groupAssisted = true;
     this.stats.hintsUsed += 1;
     return { groupId: q.id, itemIds: q.items.map((i) => i.id) };
   }
@@ -177,6 +185,7 @@ export class CountingRoundController {
     this.streak += 1;
     this.stats.bestStreak = Math.max(this.stats.bestStreak, this.streak);
     this.resolvedTotal += 1;
+    this.recordQuantity(q);
 
     this.resolution = {
       token: ++this.resolutionCount, groupId: q.id, objectType: q.objectType, bubbleCount: q.quantity,
@@ -188,6 +197,13 @@ export class CountingRoundController {
       resolution: this.resolution, points: BASE_POINTS, score: this.score, streak: this.streak,
     });
     return { status: 'correct', token: this.resolution.token, bubbles: q.quantity, points: BASE_POINTS };
+  }
+
+  /** A missed group counts once however many wrong counts it took; a hint-assisted group is neutral. */
+  recordQuantity(q) {
+    const r = (this.stats.quantityResults[q.quantity] ??= { missed: 0, clean: 0 });
+    if (this.groupMissed) r.missed += 1;
+    else if (!this.groupAssisted) r.clean += 1;
   }
 
   finish(result) {

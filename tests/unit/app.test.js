@@ -73,7 +73,7 @@ describe('storage', () => {
     expect(d.setup.topic).toBe('division');
     expect(d.teacher.lives).toBe(5);
     expect(d.sessions).toHaveLength(1);
-    expect(d.progress).toEqual({ tutorialComplete: false, practiceQuestions: [] });
+    expect(d.progress).toEqual({ tutorialComplete: false, practiceQuestions: [], weakQuantities: [] });
   });
   it('accepts four players as a persisted setup', () => {
     const d = _parseForTests(JSON.stringify({ v: 2, setup: { players: 4 } }));

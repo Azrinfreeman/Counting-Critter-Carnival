@@ -150,6 +150,23 @@ test.describe('Count & Bubble', () => {
     expect(done.layer.transient).toBe(0);
   });
 
+  test('pause silences the scheduled pop sounds and resume does not replay them', async ({ page }) => {
+    await startCount(page);
+    await typeAnswer(page, 6);
+    await fire(page);
+    const voices = () => page.evaluate(() => window.__mg.app.audio.voices.size);
+    // The six pops are scheduled ahead of time; guard against a silent test if audio could not start.
+    expect(await page.evaluate(() => window.__mg.app.audio.ready)).toBe(true);
+    expect(await voices()).toBeGreaterThanOrEqual(6);
+    await page.evaluate(() => window.__mg.app.session.pause(false));
+    expect(await voices()).toBe(0);
+    await page.click('[data-action=resume]');
+    await page.waitForFunction(() => window.__mg.app.session.scene.counting.stats.popped === 6);
+    await page.waitForFunction(() => window.__mg.app.session.scene.counting.transient.size === 0);
+    expect(await voices()).toBe(0); // nothing was queued again, so the remaining pops stay silent
+    expect((await round(page)).score).toBe(10);
+  });
+
   test('reduced motion confirms statically: six destinations, no travelling bubbles', async ({ page }) => {
     await startCount(page);
     await page.evaluate(() => { window.__mg.app.session.settings.reducedMotion = true; });
@@ -186,6 +203,48 @@ test.describe('Count & Bubble', () => {
     await page.click('[data-action=rematch]');
     await page.waitForFunction(() => window.__mg.app.session?.kind === 'count' && window.__mg.app.session.rounds[0].score === 0);
     expect((await page.evaluate(() => window.__mg.app.session.setup.activity))).toBe('count');
+  });
+
+  test('a miscounted quantity is remembered and favoured in the next practice round only', async ({ page }) => {
+    const weak = () => page.evaluate(() => window.__mg.app.storage.progress.weakQuantities);
+    const inUse = () => page.evaluate(() => ({
+      list: window.__mg.app.session.weakQuantities, attr: document.querySelector('.shell').dataset.weakCounts,
+    }));
+    await startCount(page, { mode: 'practice', max: 10, groups: 1 });
+    expect(await inUse()).toEqual({ list: [], attr: '0' });
+    await typeAnswer(page, 5); // miscounted: the group has six objects
+    await fire(page);
+    await typeAnswer(page, 6);
+    await fire(page);
+    await expect(page.locator('.result-card[data-result="complete"]')).toBeVisible({ timeout: 10000 });
+    expect(await weak()).toEqual([{ quantity: 6, strength: 1 }]);
+    expect(await page.evaluate(() => window.__mg.app.storage.progress.practiceQuestions.length)).toBe(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ccc:save:v1')).progress.weakQuantities)).toEqual([{ quantity: 6, strength: 1 }]);
+
+    await page.click('[data-action=rematch]');
+    await page.waitForFunction(() => window.__mg.app.session?.kind === 'count' && window.__mg.app.session.rounds[0].score === 0);
+    expect(await inUse()).toEqual({ list: [{ quantity: 6, strength: 1 }], attr: '1' });
+
+    // Play mode saves misses too but never weights its groups.
+    await page.evaluate(() => window.__mg.app.exit('menu'));
+    await startCount(page, { mode: 'play', max: 10, six: false });
+    expect(await inUse()).toEqual({ list: [], attr: '0' });
+
+    // A smaller tier ignores quantities it cannot show; the saved list itself is untouched.
+    await page.evaluate(() => window.__mg.app.exit('menu'));
+    await startCount(page, { mode: 'practice', max: 5, six: false });
+    expect(await inUse()).toEqual({ list: [], attr: '0' });
+    expect(await weak()).toEqual([{ quantity: 6, strength: 1 }]);
+
+    // Counting it cleanly retires it, and an adult can clear the list.
+    await page.evaluate(() => window.__mg.app.exit('menu'));
+    await startCount(page, { mode: 'practice', max: 10, groups: 1 });
+    await typeAnswer(page, 6);
+    await fire(page);
+    await expect(page.locator('.result-card[data-result="complete"]')).toBeVisible({ timeout: 10000 });
+    expect(await weak()).toEqual([]);
+    await page.evaluate(() => { window.__mg.app.storage.setWeakQuantities([{ quantity: 3, strength: 2 }]); window.__mg.app.storage.clearWeakQuantities(); });
+    expect(await weak()).toEqual([]);
   });
 
   test('leaving mid-resolution cancels the animation cleanly and a new round starts fresh', async ({ page }) => {
