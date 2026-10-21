@@ -57,6 +57,26 @@ describe('audio character', () => {
   });
 });
 
+describe('backgrounding', () => {
+  it('suspend freezes a running context once and unlock resumes it', async () => {
+    const { engine } = fakeEngine();
+    const calls = [];
+    engine.ctx.suspend = () => { calls.push('suspend'); engine.ctx.state = 'suspended'; return Promise.resolve(); };
+    engine.ctx.resume = () => { calls.push('resume'); engine.ctx.state = 'running'; return Promise.resolve(); };
+    engine.suspend();
+    engine.suspend(); // already suspended: nothing to do
+    expect(calls).toEqual(['suspend']);
+    expect(engine.ready).toBe(false);
+    engine.unlock();
+    expect(calls).toEqual(['suspend', 'resume']);
+    expect(engine.ready).toBe(true);
+  });
+
+  it('is safe before the audio context exists', () => {
+    expect(() => new AudioEngine(() => DEFAULT_SETTINGS).suspend()).not.toThrow();
+  });
+});
+
 describe('pause silences scheduled sounds', () => {
   const live = (played, at) => played.filter((p) => p.stopAt > at);
 
