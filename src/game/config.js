@@ -7,9 +7,12 @@ import { GameplayScene } from './scenes/GameplayScene.js';
  * Logical game size is GAME_W x GAME_H (see data/defaults.js). CSS sizes the #game container and
  * Scale.FIT letterboxes the canvas inside it, so game coordinates never distort.
  */
+/** CI runners have no GPU and software WebGL is too slow for the e2e suite, so the suite sets window.__CCC_RENDERER = 'canvas'. */
+const rendererType = () => (window.__CCC_RENDERER === 'canvas' ? Phaser.CANVAS : Phaser.AUTO);
+
 export function createPhaserGame(parent, session) {
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: rendererType(),
     parent,
     width: GAME_W,
     height: GAME_H,

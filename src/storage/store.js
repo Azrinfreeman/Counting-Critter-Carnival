@@ -4,6 +4,7 @@ import {
 import { DIFFICULTIES, GRADE_BANDS, OPS, TOPICS } from '../data/topics.js';
 import { COUNT_MAX_OPTIONS, DEFAULT_COUNT_MAX } from '../data/counting.js';
 import { KIND_ARITHMETIC, KIND_COUNT } from '../math/answerValidation.js';
+import { sanitizeWeakQuantities } from '../math/weakQuantities.js';
 
 const KEY = 'ccc:save:v1';
 const VERSION = 2;
@@ -90,7 +91,8 @@ function sanitizeProgress(p = {}) {
   const questions = Array.isArray(p.practiceQuestions)
     ? p.practiceQuestions.map(sanitizePracticeQuestion).filter(Boolean).slice(-MAX_PRACTICE_QUESTIONS)
     : [];
-  return { tutorialComplete: bool(p.tutorialComplete, false), practiceQuestions: questions };
+  // Counting weak quantities are their own list: they never share the arithmetic practice queue.
+  return { tutorialComplete: bool(p.tutorialComplete, false), practiceQuestions: questions, weakQuantities: sanitizeWeakQuantities(p.weakQuantities) };
 }
 
 function defaults() {
@@ -151,6 +153,8 @@ function createStore() {
     clearSessions() { data.sessions = []; persist(); },
     setTutorialComplete(on = true) { data.progress.tutorialComplete = !!on; persist(); },
     setPracticeQuestions(list) { data.progress.practiceQuestions = sanitizeProgress({ practiceQuestions: list }).practiceQuestions; persist(); },
+    setWeakQuantities(list) { data.progress.weakQuantities = sanitizeWeakQuantities(list); persist(); },
+    clearWeakQuantities() { data.progress.weakQuantities = []; persist(); },
     /** Adult-confirmed reset of everything stored locally. */
     resetAll() {
       data = defaults();

@@ -4,6 +4,8 @@ import { test as base, expect } from '@playwright/test';
 export const test = base.extend({
   problems: [async ({ page }, use) => {
     const problems = [];
+    // CCC_RENDERER=canvas (set by CI, which has no GPU) runs Phaser on the 2D canvas renderer instead of WebGL.
+    if (process.env.CCC_RENDERER === 'canvas') await page.addInitScript(() => { window.__CCC_RENDERER = 'canvas'; });
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`[${m.type()}] ${m.text()}`); });
     page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
     page.on('requestfailed', (r) => problems.push(`[requestfailed] ${r.url()}`));
@@ -63,7 +65,7 @@ export async function freezeSpawns(page) {
 
 /** Spawn a creature whose answer is `answer` at height `y` for player `p`. Returns its id. */
 export async function spawn(page, answer, y = 150, p = 0) {
-  return page.evaluate(([a, yy, pi]) => {
+  const id = await page.evaluate(([a, yy, pi]) => {
     const r = window.__mg.app.session.rounds[pi];
     const lane = r.pickLane(false);
     const e = r.spawnEnemy(lane < 0 ? 0 : lane);
@@ -72,6 +74,13 @@ export async function spawn(page, answer, y = 150, p = 0) {
     e.y = yy;
     return e.id;
   }, [answer, y, p]);
+  // The scene builds the creature's view on its next update, which can take many frames on a slow machine.
+  // Wait for it (or for the creature to have left already, e.g. one spawned on the escape line).
+  await page.waitForFunction(([eid, pi]) => {
+    const sess = window.__mg.app.session;
+    return !!sess.scene?.views[pi]?.get(eid) || !sess.rounds[pi].enemies.some((e) => e.id === eid);
+  }, [id, p]);
+  return id;
 }
 
 export async function typeAnswer(page, digits, p = 0) {

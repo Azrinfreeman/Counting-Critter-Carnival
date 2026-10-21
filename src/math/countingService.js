@@ -3,6 +3,7 @@ import { validateAnswer, KIND_COUNT } from './answerValidation.js';
 import {
   COUNT_OBJECT_TYPES, COUNT_RANGES, DEFAULT_COUNT_MAX, TRAY,
 } from '../data/counting.js';
+import { pickWeighted, weakInRange } from './weakQuantities.js';
 
 /**
  * Pure counting-group generation. Same seed + options => same quantities, object types, ids and layout.
@@ -13,13 +14,16 @@ import {
  * x/y are normalized 0..1 positions inside the tray. Item ids are deterministic per service:
  * `${idPrefix}${index}-${n}`, so interrupted or restarted rounds can be replayed exactly.
  * Pass `sequence: [3]` for a fixed lesson; the rng still picks object types and scatter slots.
+ * Pass `weak: [{ quantity, strength }]` (practice) to favour quantities the child has miscounted; entries outside
+ * the tier are ignored, other quantities stay possible, and without weak entries the sequence is unchanged.
  * There is deliberately no `op`, `displayText` or equation: counting is not an arithmetic operator
  * and nothing in the question text may reveal the answer.
  */
-export function createCountingService({ seed, max = DEFAULT_COUNT_MAX, idPrefix = 'c', sequence = null } = {}) {
+export function createCountingService({ seed, max = DEFAULT_COUNT_MAX, idPrefix = 'c', sequence = null, weak = [] } = {}) {
   const range = COUNT_RANGES[max] ?? COUNT_RANGES[DEFAULT_COUNT_MAX];
   const rng = createRng(((seed ?? 1) ^ 0x2c1b3c6d) >>> 0);
   const quantities = Array.from({ length: range.max - range.min + 1 }, (_, k) => range.min + k);
+  const weakList = weakInRange(weak, range.max);
   let index = 0;
   let previous = 0;
 
@@ -41,7 +45,10 @@ export function createCountingService({ seed, max = DEFAULT_COUNT_MAX, idPrefix 
       // Never show the same quantity twice in a row when another is available.
       // `sequence` fixes the quantities (used by the guided tutorial) and cycles when exhausted.
       const choices = quantities.filter((q) => q !== previous);
-      const quantity = sequence?.length ? sequence[index % sequence.length] : rng.pick(choices.length ? choices : quantities);
+      const pool = choices.length ? choices : quantities;
+      let quantity;
+      if (sequence?.length) quantity = sequence[index % sequence.length];
+      else quantity = weakList.length ? pickWeighted(rng, pool, weakList) : rng.pick(pool);
       previous = quantity;
       index += 1;
       const id = `${idPrefix}${index}`;

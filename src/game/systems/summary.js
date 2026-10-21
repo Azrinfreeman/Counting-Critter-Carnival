@@ -23,5 +23,7 @@ export function buildSummary(round) {
     practiceAgain,
     practiceQuestions,
     factResults: { ...s.factResults },
+    // Count & Bubble only: { [quantity]: { missed, clean } } for weak-quantity practice; empty for arithmetic.
+    quantityResults: Object.fromEntries(Object.entries(s.quantityResults ?? {}).map(([q, r]) => [q, { ...r }])),
   };
 }

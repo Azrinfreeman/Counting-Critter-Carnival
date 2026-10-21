@@ -9,7 +9,7 @@ import { REDUCED_MOTION_QUERY, prefersReducedMotion } from './game/motion.js';
 import { SCREENS } from './ui/screens.js';
 import { setDialogHost } from './ui/dialogs.js';
 import { setLocale, t } from './ui/i18n.js';
-import { clear } from './ui/dom.js';
+import { clear, h } from './ui/dom.js';
 
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);

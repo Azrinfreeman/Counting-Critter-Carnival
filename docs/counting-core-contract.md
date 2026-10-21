@@ -66,3 +66,20 @@ Requirements for the presentation pass (Codex implements markup/copy; Claude's b
 - **Teacher reports.** Saved sessions have `kind` (`count`|`arithmetic`), `mode` (`count-classic`|`count-practice`), `topic` (`counting-5`|`counting-10`), `correct` (= groups counted), `attempts`, `hints`. The `teacher.session` template should branch on `kind`; for counting show groups counted and hints, not points/accuracy of facts. Counting never enters weak-fact practice.
 - **Audio** (done, in `audio.js`): soft sine/triangle only. `laser` is removed (`bubble` replaces it); a `pop` plays per bubble timed to arrival (0.26 s + k x 0.28 s, matching `COUNTING.resolvePerBubble`). Keep `CountingLayer` flight at 260 ms and stagger at `COUNTING.resolvePerBubble` so sounds line up.
 - **Reduced motion.** `session.settings.reducedMotion` is now saved setting OR OS preference (live), and `html.reduced-motion` follows the same rule. Read `session.settings`, not `storage.settings`, in scene/layer code.
+
+## Update: weak-quantity practice, pause audio (functional; markup requests for Codex below)
+
+**Weak quantities** (Count & Bubble only; separate from the arithmetic weak-fact queue, which counting never enters):
+
+- A group counts as *missed* if any wrong count was submitted for it (once, however many tries), *clean* if it was right first time with no hint, and neutral if a hint was shown. Each missed group adds one strength to its quantity and each clean group removes one. Resolved groups are saved when the round ends, when it is paused (which includes a hidden tab or a blur) and when the child leaves to the menu, each group exactly once; a group still being counted is not saved. The tutorial and multiplayer never save. Strength is 1..3 and a quantity leaves the list at 0.
+- Saved as `storage.progress.weakQuantities`: `[{ quantity: 1..10, strength: 1..3 }]`, at most 6 entries (strongest, then smallest quantity), validated on load and on every write. Recorded in Play and Practice; it never affects `practiceQuestions`.
+- Practice (not Play, not the tutorial) favours the saved quantities that fit the chosen tier: weight is `1 + strength` against `1` for every other quantity, so practice stays mixed and the same quantity still never repeats back to back. Seeded rounds stay reproducible; with no weak entries the sequence is identical to before.
+- Hooks for presentation: `session.weakQuantities` (the entries in use this round, `[]` when none), shell attribute `data-weak-counts="<n>"`, `summary.quantityResults` (`{ [quantity]: { missed, clean } }` for this round), `storage.clearWeakQuantities()` (also cleared by the settings reset).
+
+**Pause and sound.** Pausing silences bubble pops that were scheduled ahead (`audio.pauseSfx()`) and remembers the ones not yet heard with the time each still had to wait; `resume()` restarts them (`audio.resumeSfx()`) so they follow the bubbles, whose tweens are frozen while paused. Pops already heard are not repeated, and leaving the session drops anything carried over (`audio.silenceSfx()`). Bubble pops are played by the session, not by the layer; the layer should not play sounds itself.
+
+**Markup requests (Codex)**, none of them blocking the behavior above:
+
+1. Count setup, Practice choice: when `app.storage.progress.weakQuantities` has entries for the chosen tier, a short calm line (for example "Pip will mix in 3 and 4 a little more") listing `quantity` values from the filtered list, plus a small secondary button `data-action="clear-weak-counts"` that calls `app.storage.clearWeakQuantities()` and re-renders. Neutral wording: no "weak", "wrong" or "failed" in the copy.
+2. Optional: a quiet one-line mention in the Practice HUD when `data-weak-counts` is above `0`.
+3. Results and teacher view for `kind === 'count'`: optional line naming the quantities practiced again (`summary.quantityResults` entries with `missed > 0`).

@@ -5,6 +5,17 @@ export const COUNT_RANGES = Object.freeze({ 5: Object.freeze({ min: 1, max: 5 })
 export const COUNT_MAX_OPTIONS = Object.freeze([5, 10]);
 export const DEFAULT_COUNT_MAX = 5;
 
+/**
+ * Weak-quantity practice (Count & Bubble only; never mixed with the arithmetic weak-fact queue).
+ * A quantity a child miscounts is saved with a small strength; strength raises its chance in practice and fades
+ * as it is counted correctly without help. Everything saved is capped by these limits.
+ */
+export const WEAK_QUANTITIES = Object.freeze({
+  maxStrength: 3, // strength saved per quantity (1..3)
+  maxEntries: 6, // quantities kept at once, strongest first
+  weightPerStrength: 1, // practice weight = 1 + weightPerStrength * strength; other quantities weigh 1
+});
+
 /** Nonliving carnival objects only. Animals are guides and are never countable targets. */
 export const COUNT_OBJECT_TYPES = Object.freeze(['felt-star', 'fruit-token', 'paper-flower', 'floating-shape']);
 
