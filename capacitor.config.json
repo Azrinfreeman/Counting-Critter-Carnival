@@ -1,0 +1,8 @@
+{
+  "appId": "com.azrinfreeman.countingcritter",
+  "appName": "Counting Critter Carnival",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

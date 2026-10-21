@@ -10,6 +10,7 @@ import { SCREENS } from './ui/screens.js';
 import { setDialogHost } from './ui/dialogs.js';
 import { setLocale, t } from './ui/i18n.js';
 import { clear, h } from './ui/dom.js';
+import { isNative, setupNative } from './native.js';
 
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -187,7 +188,10 @@ if (import.meta.env.DEV && params.has('dev')) import('./ui/devOverlay.js').then(
 app.go('title', { replace: true });
 startSplash();
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Inside the Android app every file ships in the package, so the offline cache would only add a second copy to keep in step.
+setupNative(app);
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !isNative()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloadForUpdate) location.reload(); });
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL }).then((registration) => {
