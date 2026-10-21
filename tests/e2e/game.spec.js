@@ -157,6 +157,8 @@ test.describe('solo Classic', () => {
     const farId = await spawn(page, 8101, SPAWN_Y);
     // 30 px (about a second of travel) above the line: any closer and the creature can cross it before we look.
     const nearId = await spawn(page, 8102, DEFENSE_Y - 30);
+    // The scene builds a creature's view on its next update, so wait for both before reading them (slow machines need several frames).
+    await page.waitForFunction((ids) => ids.every((id) => window.__mg.app.session.scene.views[0].get(id)), [farId, nearId]);
     const poses = await page.evaluate((ids) => {
       const scene = window.__mg.app.session.scene;
       return ids.map((id) => {
