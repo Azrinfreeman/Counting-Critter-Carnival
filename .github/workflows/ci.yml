@@ -29,12 +29,14 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      # playwright.config.js uses Google Chrome (channel: 'chrome'), the same browser used locally.
-      - name: Install Chrome for Playwright
-        run: npx playwright install --with-deps chrome
+      # Locally the suite drives the installed Google Chrome; on the runner it uses Playwright's own Chromium (PW_CHANNEL below).
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
 
       # Builds a fresh production bundle, serves it with `vite preview` on port 4174 and runs every spec.
       - name: End-to-end tests
+        env:
+          PW_CHANNEL: ''
         run: npm run test:e2e -- --max-failures=1
 
       - name: Production build
