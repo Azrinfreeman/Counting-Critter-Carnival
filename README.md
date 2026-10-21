@@ -62,6 +62,27 @@ The runner has no GPU, and software WebGL there runs the game at about 10 fps, w
 Chromium (`PW_CHANNEL=`) and Phaser's 2D canvas renderer (`CCC_RENDERER=canvas`, which makes the test fixture set `window.__CCC_RENDERER`).
 Local runs keep Google Chrome and WebGL, so WebGL-only rendering problems show up locally, not in CI.
 
+## Android app
+
+The web build is wrapped with Capacitor 8 (`capacitor.config.json`, project in `android/`). App id `com.azrinfreeman.countingcritter`; it shares
+no id, key or data with MathZombieHanana. The app asks for no permissions (it makes no network calls), is locked to landscape and plays full
+screen. Inside the app the service worker is not registered, because the files ship in the package. `src/native.js` handles the Back button:
+close an open dialog, else pause a running round, else go back one screen, and leave the app only from the title screen.
+
+```bash
+npm run android:sync          # vite build, then copy dist/ into android/
+cd android
+./gradlew assembleDebug       # android/app/build/outputs/apk/debug/app-debug.apk (debug-signed, for testing)
+./gradlew assembleRelease     # app-release.apk, signed when the signing file below is found
+```
+
+Needs the Android SDK (`android/local.properties` with `sdk.dir=...`, not committed) and **JDK 21** as `JAVA_HOME` (JDK 17 fails: Capacitor 8
+compiles for 21). Release signing reads the properties file named by `CCC_KEYSTORE_PROPERTIES`, else `android/keystore.properties`
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; a relative `storeFile` is resolved next to that file). The keystore and its
+properties file are never committed. Keep a backup of the keystore: an app signed with a different key cannot be installed over an existing one.
+Raise `versionCode` and `versionName` in `android/app/build.gradle` for each build you hand out. CI does not build the APK, and nothing is
+uploaded to any store.
+
 ## Hosting
 
 `npm run build` writes a static site to `dist/` (relative base, so it works from any path). Any static host works, with these requirements:

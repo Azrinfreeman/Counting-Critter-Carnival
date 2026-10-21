@@ -18,4 +18,5 @@ Do not edit the other owner's files; request changes in `docs/counting-core-cont
   (`../CountingCritterCarnival-claude`, `../CountingCritterCarnival-codex`); run `npm ci` in a new worktree. No push, PR or deploy without the owner's approval.
 - Checks: `npm test` (pure rules), `npx playwright test -g "<name>"` (targeted), then full `npm run test:e2e` and `npm run build` once at the end.
   CI (`.github/workflows/ci.yml`) runs the same three on every pull request, on Chromium with the canvas renderer (no GPU on the runner).
+- Android: Capacitor shell in `android/` (see README "Android app"; JDK 21, SDK path in the untracked `android/local.properties`). Claude owns Gradle, manifest, MainActivity, `src/native.js` and signing; Codex owns the launcher icon and splash art under `android/app/src/main/res/` (`mipmap-*`, `drawable*`, `values/colors.xml`). Never commit keystores or `keystore.properties`.
 - Host the built app on its own origin (see README "Hosting"): the service worker deletes every cache starting with `ccc-` other than its own.
