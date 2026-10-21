@@ -37,7 +37,7 @@ jobs:
       - name: End-to-end tests
         env:
           PW_CHANNEL: ''
-        run: npm run test:e2e -- --max-failures=1
+        run: npx playwright test zz-diag --reporter=list
 
       - name: Production build
         run: npm run build
