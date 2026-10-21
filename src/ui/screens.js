@@ -5,6 +5,7 @@ import { openConfirm, openGate } from './dialogs.js';
 import { PRESETS, SCORE_TARGETS } from '../data/defaults.js';
 import { DIFFICULTIES, GRADE_BANDS, OPS, TOPICS } from '../data/topics.js';
 import { COUNT_MAX_OPTIONS } from '../data/counting.js';
+import { weakInRange } from '../math/weakQuantities.js';
 
 const TOPIC_ICON = { addition: '+', subtraction: '−', multiplication: '×', division: '÷', mixed: '+ − × ÷', signed: '±' };
 const DIFF_ICON = { easy: 'tilly-welcome', medium: 'pip-welcome', hard: 'momo-celebrate' };
@@ -90,6 +91,25 @@ export const SCREENS = {
   countSetup(app) {
     const d = app.draft;
     const start = (mode) => { d.mode = mode; d.players = 1; d.activity = 'count'; app.startRound(d); };
+    const practiceChoice = choice({ icon: portrait('tilly-welcome'), label: t('count.practice'), hint: t('count.practiceHint'), id: 'count-practice', onClick: () => start('practice') });
+    const practiceNote = h('p', { class: 'practice-mix-note', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    const clearPractice = h('button', {
+      type: 'button', class: 'btn small', dataset: { action: 'clear-weak-counts' },
+      onclick: () => {
+        app.storage.clearWeakQuantities();
+        practiceChoice.focus();
+        renderPracticeNote();
+      },
+    }, t('count.practiceClear'));
+    const practiceMix = h('div', { class: 'practice-mix' }, practiceNote,
+      h('small', {}, t('count.practiceClearHint')), clearPractice);
+    function renderPracticeNote() {
+      const quantities = weakInRange(app.storage.progress.weakQuantities, d.countMax)
+        .sort((a, b) => a.quantity - b.quantity).map(({ quantity }) => String(quantity));
+      practiceMix.hidden = quantities.length === 0;
+      practiceNote.textContent = quantities.length ? t('count.practiceMix', { quantities: quantities.join(', ') }) : '';
+    }
+    renderPracticeNote();
     const ranges = h('div', { class: 'chips', role: 'group', 'aria-label': t('count.range') }, COUNT_MAX_OPTIONS.map((n) => h('button', {
       type: 'button', class: `chip ${d.countMax === n ? 'selected' : ''}`, 'aria-pressed': d.countMax === n ? 'true' : 'false', dataset: { countMax: n },
       onclick: (ev) => {
@@ -97,15 +117,16 @@ export const SCREENS = {
         ev.currentTarget.parentElement.querySelectorAll('.chip').forEach((c) => {
           const on = Number(c.dataset.countMax) === n; c.classList.toggle('selected', on); c.setAttribute('aria-pressed', String(on));
         });
+        renderPracticeNote();
       },
     }, t(`count.tier${n}`))));
     return frame(app, 'count.title', h('div', { class: 'stack' },
       h('div', { class: 'guide-strip' }, portrait('pip-welcome'), h('p', {}, t('design.countIntro'))),
       h('ol', { class: 'count-instructions' }, ['look', 'count', 'send'].map((key) => h('li', {}, t(`design.step.${key}`)))),
       h('p', { class: 'sub' }, t('count.range')), ranges,
-      h('div', { class: 'choices two' },
+      h('div', { class: 'choices two count-choices' },
         choice({ icon: portrait('pip-welcome'), label: t('count.play'), hint: t('count.playHint'), id: 'count-play', onClick: () => start('classic') }),
-        choice({ icon: portrait('tilly-welcome'), label: t('count.practice'), hint: t('count.practiceHint'), id: 'count-practice', onClick: () => start('practice') })),
+        h('div', { class: 'practice-choice' }, practiceChoice, practiceMix)),
       h('button', { type: 'button', class: 'btn subtle', dataset: { action: 'count-tutorial' }, onclick: () => app.startCountTutorial() }, t('count.tutorial.start'))));
   },
 

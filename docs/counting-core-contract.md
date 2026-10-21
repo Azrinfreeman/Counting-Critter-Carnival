@@ -83,3 +83,27 @@ Requirements for the presentation pass (Codex implements markup/copy; Claude's b
 1. Count setup, Practice choice: when `app.storage.progress.weakQuantities` has entries for the chosen tier, a short calm line (for example "Pip will mix in 3 and 4 a little more") listing `quantity` values from the filtered list, plus a small secondary button `data-action="clear-weak-counts"` that calls `app.storage.clearWeakQuantities()` and re-renders. Neutral wording: no "weak", "wrong" or "failed" in the copy.
 2. Optional: a quiet one-line mention in the Practice HUD when `data-weak-counts` is above `0`.
 3. Results and teacher view for `kind === 'count'`: optional line naming the quantities practiced again (`summary.quantityResults` entries with `missed > 0`).
+
+## Open functional request: dispose the pause dialog when leaving for the menu
+
+Found during the default-WebGL review after rebasing the UI onto merged main
+`d7d4661` (2026-10-21). The protected session/audio/test files were not edited.
+
+Reproduction: enter Count & Bubble practice, pause, then activate the pause
+dialog's `[data-action="menu"]` button. The session ends and the title appears,
+but `#dialogs .backdrop` and the Paused dialog remain above it. Count & Bubble
+cannot be clicked because the backdrop intercepts pointer events. This was
+reproduced twice; reloading makes the saved quantity note and clear control
+reachable and both work correctly.
+
+The pause menu action currently clears `this.pauseModal` before `app.exit('menu')`
+and returns `false`. Teardown therefore has no modal reference to close, and
+`openModal` skips its own close when the action returns `false`.
+
+Claude request: close/dispose the modal when exiting to the menu, including its
+focus trap and handlers. Add a browser regression using the real pause/menu
+buttons, then click Count & Bubble and verify the setup screen is reachable
+without a reload. Preserve the resolved-group flush and pause/resume audio
+behavior. This remains an open functional follow-up. The owner subsequently
+requested publication of the UI branch with this known failure disclosed in
+the PR; the protected implementation was not changed by design.

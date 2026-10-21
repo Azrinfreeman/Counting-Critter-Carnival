@@ -239,3 +239,23 @@
 @media(max-height:520px) { .shell[data-players="2"] .panel { grid-template-rows:auto auto minmax(96px,2fr) minmax(44px,1fr); } }
 
 .arena-wrap:has(.results-host[data-on="1"]) .tutorial-coach { visibility:hidden; }
+
+/* Optional focused-counting status stays with the answer, outside the counting tray. */
+.practice-mode {
+  flex:0 1 auto; max-width:55%; min-width:0; display:none; flex-wrap:wrap; align-content:center; align-items:baseline; gap:0 8px;
+  padding:4px 10px; border:1px solid var(--primary); border-radius:12px;
+  background:var(--card); color:var(--fg); font-size:.85rem; line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.practice-mode strong { color:var(--primary); }
+.shell[data-kind="count"][data-mode="practice"][data-weak-counts]:not([data-weak-counts="0"]) .practice-mode { display:flex; }
+.practice-choice { display:grid; align-content:start; gap:12px; min-width:0; }
+.count-choices { align-items:start; }
+.practice-choice > .choice { width:100%; }
+.practice-mix { display:grid; gap:8px; padding:12px; border:1px solid var(--primary); border-radius:16px; background:var(--card); }
+.practice-mix-note { color:var(--fg); overflow-wrap:anywhere; }
+.practice-mix small { color:var(--muted); }
+@media(max-height:520px) and (min-aspect-ratio:2/1) {
+  .shell[data-kind="count"][data-mode="practice"][data-weak-counts]:not([data-weak-counts="0"]) .entry-row { flex-wrap:wrap; }
+  .practice-mode { flex-basis:100%; max-width:none; }
+}
