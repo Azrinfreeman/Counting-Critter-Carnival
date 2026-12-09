@@ -1,0 +1,19 @@
+{
+  "title": "Counting Critter Carnival",
+  "tagline": "A sunny garden counting and maths game for ages 6-12, with Count & Bubble rounds, arithmetic carnival targets, practice mode and two-player split screen.",
+  "category": "games",
+  "liveUrl": "https://azrinfreeman.github.io/Counting-Critter-Carnival/",
+  "liveLabel": "Play in browser",
+  "embedType": "web",
+  "mobileOk": true,
+  "stack": ["JavaScript", "Phaser 4.2.1", "Vite", "HTML5 Canvas", "Web Audio"],
+  "problem": "Young learners need a calm, playful way to practise counting and early arithmetic with large touch targets, gentle feedback and no pressure from failure states.",
+  "solution": "Built a static browser game in vanilla JavaScript and Phaser where children count objects in a ten-frame tray or solve maths problems on floating carnival targets, entering answers on a large multi-touch keypad. Pure JavaScript rule modules drive questions, scoring and adaptive difficulty, while Phaser renders bubbles, guides and results. Settings and session summaries stay on the device, with an offline service worker and accessibility options for contrast, text size and reduced motion.",
+  "highlights": [
+    "Count & Bubble mode: count 1-10 objects in a ten-frame tray and send one bubble per object, with hints after two missed tries in practice.",
+    "Arithmetic carnival with addition, subtraction, multiplication, division, mixed and signed topics, plus solo, practice and two-player split-screen rounds.",
+    "Pure tested game rules under src/math and src/game/systems, with seeded rounds and a production build that runs from any static sub-path.",
+    "Original generated SVG art, synthesized Web Audio sound, high-contrast and reduced-motion settings, and no accounts, ads or backend."
+  ],
+  "disclosureNote": "Personal project. All art and audio are original and generated in code; no third-party assets."
+}
